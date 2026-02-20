@@ -1,0 +1,171 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+// Abstract base class demonstrating abstraction
+abstract class Person {
+    private String name; // Private attribute for encapsulation
+
+    public Person(String name) {
+        setName(name); // Use setter for validation
+    }
+
+    // Getter for name
+    public String getName() {
+        return name;
+    }
+
+    // Setter for name with validation
+    public void setName(String name) {
+        if (name == null || name.isEmpty()) {
+            throw new IllegalArgumentException("Name must be a non-empty string");
+        }
+        this.name = name;
+    }
+
+    // Abstract method to be overridden, demonstrating abstraction
+    public abstract String getDetails();
+}
+
+// Student class extending Person, demonstrating inheritance
+class Student extends Person {
+    private String studentId; // Private attribute
+    private List<Course> courses = new ArrayList<>(); // List to hold Course objects
+
+    public Student(String name, String studentId) {
+        super(name);
+        setStudentId(studentId); // Use setter for validation
+    }
+
+    // Getter for studentId
+    public String getStudentId() {
+        return studentId;
+    }
+
+    // Setter for studentId with validation
+    public void setStudentId(String studentId) {
+        if (studentId == null || studentId.isEmpty()) {
+            throw new IllegalArgumentException("Student ID must be a non-empty string");
+        }
+        this.studentId = studentId;
+    }
+
+    // Method to add a course
+    public void addCourse(Course course) {
+        if (course == null) {
+            throw new IllegalArgumentException("Must add a valid Course object");
+        }
+        courses.add(course);
+    }
+
+    // Overriding abstract method, demonstrating polymorphism
+    @Override
+    public String getDetails() {
+        StringBuilder details = new StringBuilder();
+        details.append("Student ID: ").append(studentId).append("\n");
+        details.append("Name: ").append(getName()).append("\n");
+        
+        if (!courses.isEmpty()) {
+            details.append("Courses:\n");
+            for (Course course : courses) {
+                details.append(" - ").append(course.getCourseName())
+                       .append(": ").append(course.getMarks())
+                       .append(" marks, Grade: ").append(course.getGrade()).append("\n");
+            }
+        } else {
+            details.append("No courses enrolled.");
+        }
+        
+        return details.toString();
+    }
+}
+
+// Course class
+class Course {
+    private String courseName; // Private attribute
+    private double marks; // Private attribute
+
+    public Course(String courseName, double marks) {
+        setCourseName(courseName); // Use setter for validation
+        setMarks(marks); // Use setter for validation
+    }
+
+    // Getter for courseName
+    public String getCourseName() {
+        return courseName;
+    }
+
+    // Setter for courseName with validation
+    public void setCourseName(String courseName) {
+        if (courseName == null || courseName.isEmpty()) {
+            throw new IllegalArgumentException("Course name must be a non-empty string");
+        }
+        this.courseName = courseName;
+    }
+
+    // Getter for marks
+    public double getMarks() {
+        return marks;
+    }
+
+    // Setter for marks with validation
+    public void setMarks(double marks) {
+        if (marks < 0 || marks > 100) {
+            throw new IllegalArgumentException("Marks must be between 0 and 100");
+        }
+        this.marks = marks;
+    }
+
+    // Method to calculate grade for this course
+    public String getGrade() {
+        if (marks >= 70) {
+            return "A";
+        } else if (marks >= 60) {
+            return "B";
+        } else if (marks >= 50) {
+            return "C";
+        } else if (marks >= 40) {
+            return "D";
+        } else {
+            return "Fail";
+        }
+    }
+}
+
+// Main class (acts as Application/Main)
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        
+        // Input student details
+        System.out.print("Enter Student Name: ");
+        String name = scanner.nextLine();
+        
+        System.out.print("Enter Student ID: ");
+        String studentId = scanner.nextLine();
+        
+        Student student = new Student(name, studentId);
+        
+        // Input number of courses
+        System.out.print("Enter number of courses: ");
+        int numCourses = Integer.parseInt(scanner.nextLine());
+        
+        // Input each course
+        for (int i = 0; i < numCourses; i++) {
+            System.out.print("Enter Course Name " + (i + 1) + ": ");
+            String courseName = scanner.nextLine();
+            
+            System.out.print("Enter Marks for " + courseName + ": ");
+            double marks = Double.parseDouble(scanner.nextLine());
+            
+            Course course = new Course(courseName, marks);
+            student.addCourse(course);
+        }
+        
+        // Display full details
+        System.out.println("\nStudent Details:");
+        System.out.println(student.getDetails());
+        
+        scanner.close();
+    }
+}
